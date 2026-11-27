@@ -11,6 +11,24 @@ type MongoDb = Parameters<typeof mongodbAdapter>[0];
 function createBetterAuth(db: MongoDb) {
   const env = getEnv();
 
+  const baseURL =
+    process.env.BETTER_AUTH_URL ||
+    (process.env.VERCEL_URL
+      ? `https://${process.env.VERCEL_URL}`
+      : env.BETTER_AUTH_URL);
+
+  const trustedOrigins = Array.from(
+    new Set([
+      env.BETTER_AUTH_URL,
+      env.NEXT_PUBLIC_APP_URL,
+      "https://singleton-nu.vercel.app",
+      ...(process.env.VERCEL_URL ? [`https://${process.env.VERCEL_URL}`] : []),
+      ...(process.env.VERCEL_PROJECT_PRODUCTION_URL
+        ? [`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`]
+        : []),
+    ].filter(Boolean))
+  );
+
   const socialProviders =
     env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
       ? {
@@ -23,8 +41,9 @@ function createBetterAuth(db: MongoDb) {
 
   return betterAuth({
     appName: "Singleton",
-    baseURL: env.BETTER_AUTH_URL,
+    baseURL,
     secret: env.BETTER_AUTH_SECRET,
+    trustedOrigins,
     database: mongodbAdapter(db, {
       transaction: false,
     }),

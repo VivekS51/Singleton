@@ -6,4 +6,4 @@ async function authHandler(request: Request): Promise<Response> {
   return auth.handler(request);
 }
 
-export const { GET, POST } = toNextJsHandler(authHandler);
+export const { GET, POST, PATCH, PUT, DELETE } = toNextJsHandler(authHandler);
